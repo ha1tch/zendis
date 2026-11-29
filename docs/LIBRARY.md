@@ -40,6 +40,7 @@ Every option of the command is a field or a function here:
 | `--symbols` | `symfile.Table` in `Options.Symbols` |
 | `--format` | the `Disassembly`'s `WriteListing`, `WriteAssemblySource(w, dialect, warn)`, `WriteJSON` |
 | `--sym`, `--map` | `render.WritePasmoSym`/`WriteSjasmplusSym` of `d.Symbols()`, `d.WriteCSpectMap` |
+| `--sld`, `--format=dezog` | `d.WriteSLD(sldW, asmW, asmFile)` (the SLD and the listing it maps), `d.WriteDezogList` |
 
 `render.DataRows` gives the lines of one data record in a dialect, for
 a caller that draws its own listing.
@@ -210,7 +211,11 @@ the table as `api.Options.Symbols` and `api.Disassemble` uses its labels
 for addresses the hints do not name and its constants for branch
 targets outside the code, which is all `--symbols` does. The table is
 only read, so one serves any number of calls.
-`(*render.Disassembly).WriteCSpectMap` is `--map`.
+`(*render.Disassembly).WriteCSpectMap` is `--map`. `WriteSLD(sldW, asmW,
+asmFile)` is `--sld`: the sjasmplus SLD file to `sldW` and the listing it
+maps, line by line, to `asmW`, named `asmFile` in the SLD; `WriteDezogList`
+is `--format=dezog`. Both are package-level functions too, over the
+records, the label map and the hints.
 
 ## With zenas in one process: an emulator's debugger
 

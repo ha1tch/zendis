@@ -1,5 +1,24 @@
 # zendis — Changelog
 
+## [0.8.3] — 2026-11-29
+
+Debug files for DeZog, in step with ZenZX 0.51.1's DZRP server and its
+`docs/DEBUGGING.md`, and zenas 0.16.2's `--sld`.
+
+### Added
+
+- **`--sld=<path>`** writes an sjasmplus SLD file (version 1), the
+  source-level debug file DeZog loads, for debugging a binary from VS Code
+  over DZRP (ZenZX's `-dzrp`) with labels in the disassembly and the Call
+  Stack and breakpoints and stepping by line. A binary has no source, so
+  the listing is written beside the SLD (same base name, `.asm`) and the
+  SLD maps each of its lines to its address; DeZog opens it as the source.
+  `render.WriteSLD` and `(*render.Disassembly).WriteSLD` are the library
+  side.
+- **`--format=dezog`** writes the labels as a DeZog reverse-engineering
+  list (`name: EQU 0xADDR`), for a session with no source. `render.
+  WriteDezogList` and `(*render.Disassembly).WriteDezogList`.
+
 ## [0.8.2] — 2026-11-16
 
 Documents, and the three lines of the flags' help that name one. The

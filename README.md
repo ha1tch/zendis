@@ -31,8 +31,8 @@ go build -o zendis ./cmd/zendis
 | **Instructions** | Every Z80 form, the undocumented ones included; the Z80N's 29 with `--target=z80n` (the default for a NEX file). Branch targets become labels. |
 | **Input** | A raw binary; a tape (`.tap`, `.tzx`, `.pzx`); a snapshot (`.sna`, `.z80`, `.szx`, 48K and 128K); an `.rzx` recording; a Spectrum Next executable (`.nex`). `--blocks` lists the parts of a tape or a NEX file, and `--block`, `--bank`, `--page`, `--org` and `--length` choose one. |
 | **Code and data** | Everything is decoded as instructions unless it is said to be data: `--data=ADDR:LENGTH[:KIND]`, a hints file, or `--as=KIND` for a whole block. A kind is one of zenas's data directives: `bytes`, `hex`, `words`, `text`, `fill`. |
-| **Names** | A hints file (labels, comments, data ranges) and other tools' symbol files: a CSpect map, a zenas or pasmo `.sym`, an sjasmplus `--sym` file, a z88dk `.map`. `--sym` and `--map` write them. |
-| **Output** | `--format=listing`, source for `zenas`, `pasmo`, `sjasmplus` or `snasm`, or `json`. |
+| **Names** | A hints file (labels, comments, data ranges) and other tools' symbol files: a CSpect map, a zenas or pasmo `.sym`, an sjasmplus `--sym` file, a z88dk `.map`. `--sym` and `--map` write them; `--sld` writes an sjasmplus SLD file with the listing it maps, for DeZog over DZRP. |
+| **Output** | `--format=listing`, source for `zenas`, `pasmo`, `sjasmplus` or `snasm`, a DeZog list (`dezog`), or `json`. |
 | **Library** | `pkg/api` is the command as one call; `pkg/disasm`, `pkg/load` and `pkg/render` are its parts. |
 
 It decodes straight through from the start address: there is no tracing

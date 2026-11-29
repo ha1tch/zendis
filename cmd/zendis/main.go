@@ -13,6 +13,7 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 
@@ -52,13 +53,14 @@ func main() {
 	flag.Var(&dataRanges, "data", "write a range as data and not as instructions: ADDR:LENGTH or ADDR:LENGTH:KIND, where KIND is bytes (DB of numbers, the default), hex (zenas's compact DB 0x 3E 01), words (DW), text (DB of quoted strings) or fill (DS for runs of equal bytes). May be given more than once; the same as a hints file's data directive")
 	asKind := flag.String("as", "code", "what everything not marked otherwise is: code (instructions), or a data kind (bytes, hex, words, text, fill) to write the whole of it as data -- for a block that is a table, a screen or text")
 	listBlocks := flag.Bool("blocks", false, "list the parts of the input and stop: a tape's blocks with the numbers --block takes, a NEX file's banks with where each is and how much of it is used")
-	format := flag.String("format", "listing", "output format: listing (default), plain/zenas, pasmo, sjasmplus, snasm (all four re-assemblable), or json")
+	format := flag.String("format", "listing", "output format: listing (default), plain/zenas, pasmo, sjasmplus, snasm (all four re-assemblable), dezog (a DeZog reverse-engineering .list: labels + address-level breakpoints for debugging a binary over DZRP), or json")
 	symPath := flag.String("sym", "", "write a symbol file (format matches --format: pasmo's/zenas's shape for plain/zenas/pasmo, sjasmplus's shape for sjasmplus) -- requires --format to be one of those four; not available for snasm, see docs/USAGE.md")
 
 	var symbolPaths pathList
 	flag.Var(&symbolPaths, "symbols", "read names for addresses from a symbol file: a CSpect map (SNASM's, or sjasmplus's CSPECTMAP), a pasmo or zenas .sym, an sjasmplus --sym file or a z88dk .map. May be given more than once; a hints-file label for the same address wins, then the first file given -- see docs/USAGE.md")
 	symbolsFormat := flag.String("symbols-format", "auto", "the format of the --symbols files: auto (from each file's first line), cspect, pasmo, zenas, sjasmplus or z88dk")
 	mapPath := flag.String("map", "", "write the labels as a CSpect map file, for its debugger's -map option; works with every --format")
+	sldPath := flag.String("sld", "", "write an sjasmplus SLD file for debugging this binary in DeZog over DZRP with full labels and source-line stepping (CSpect parity). zendis has no source, so it also writes a generated disassembly listing beside the SLD (same base name, .asm) that DeZog opens as the source.")
 
 	tapePath := flag.String("tape", "", "load code from a tape image (.tap, .tzx, or .pzx) instead of a raw binary file")
 	snapshotPath := flag.String("snapshot", "", "load code from a snapshot (.sna, .z80, or .szx, 48K or 128K-family) instead of a raw binary file; see --bank for 128K-family bank selection")
@@ -97,9 +99,9 @@ func main() {
 		asData = &k
 	}
 	switch *format {
-	case "listing", "plain", "zenas", "pasmo", "sjasmplus", "snasm", "json":
+	case "listing", "plain", "zenas", "pasmo", "sjasmplus", "snasm", "json", "dezog":
 	default:
-		fmt.Fprintf(os.Stderr, "zendis: unknown --format %q (want listing, plain, zenas, pasmo, sjasmplus, snasm, or json)\n", *format)
+		fmt.Fprintf(os.Stderr, "zendis: unknown --format %q (want listing, plain, zenas, pasmo, sjasmplus, snasm, dezog, or json)\n", *format)
 		os.Exit(2)
 	}
 	if *symPath != "" {
@@ -311,6 +313,8 @@ func main() {
 			fmt.Fprintf(os.Stderr, "zendis: %v\n", err)
 			os.Exit(1)
 		}
+	case "dezog":
+		d.WriteDezogList(os.Stdout)
 	}
 
 	if *symPath != "" {
@@ -345,6 +349,35 @@ func main() {
 		}
 		werr := d.WriteCSpectMap(f)
 		if cerr := f.Close(); werr == nil {
+			werr = cerr
+		}
+		if werr != nil {
+			fmt.Fprintf(os.Stderr, "zendis: %v\n", werr)
+			os.Exit(1)
+		}
+	}
+
+	if *sldPath != "" {
+		// zendis has no original source, so it generates the listing that becomes DeZog's source
+		// view (the SLD maps each line to its address). The listing goes beside the SLD with the
+		// same base name and a .asm extension.
+		asmPath := strings.TrimSuffix(*sldPath, filepath.Ext(*sldPath)) + ".asm"
+		sldF, err := os.Create(*sldPath)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "zendis: %v\n", err)
+			os.Exit(1)
+		}
+		asmF, err := os.Create(asmPath)
+		if err != nil {
+			sldF.Close()
+			fmt.Fprintf(os.Stderr, "zendis: %v\n", err)
+			os.Exit(1)
+		}
+		werr := d.WriteSLD(sldF, asmF, filepath.Base(asmPath))
+		if cerr := sldF.Close(); werr == nil {
+			werr = cerr
+		}
+		if cerr := asmF.Close(); werr == nil {
 			werr = cerr
 		}
 		if werr != nil {

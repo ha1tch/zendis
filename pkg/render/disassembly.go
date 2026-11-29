@@ -89,6 +89,20 @@ func (d *Disassembly) WriteAssemblySource(w io.Writer, dialect Dialect, warnOut 
 	WriteAssemblySource(w, d.records, d.labelFor, d.hints, d.org, dialect, d.target == disasm.TargetZ80N, warnOut)
 }
 
+// WriteDezogList renders the DeZog reverse-engineering list (the 'revEng' format): labels, an
+// address->line map for the disassembly view, and address-level breakpoints, for a binary with no
+// source. See the package-level WriteDezogList.
+func (d *Disassembly) WriteDezogList(w io.Writer) {
+	WriteDezogList(w, d.records, d.labelFor, d.hints)
+}
+
+// WriteSLD writes an sjasmplus SLD file to sldW and the generated disassembly listing (the "source"
+// DeZog opens) to asmW, giving symbol parity with CSpect for a sourceless binary. asmFile is the
+// listing's file name as referenced from the SLD. See the package-level WriteSLD.
+func (d *Disassembly) WriteSLD(sldW, asmW io.Writer, asmFile string) error {
+	return WriteSLD(sldW, asmW, d.records, d.labelFor, d.hints, asmFile)
+}
+
 // WriteJSON renders the machine-readable JSON form to w.
 func (d *Disassembly) WriteJSON(w io.Writer) error {
 	return WriteJSON(w, d.records, d.labelFor, d.hints)

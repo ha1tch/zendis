@@ -286,6 +286,27 @@ zendis --org=0x8000 --hints=game.hints --map=game.map game.bin
 CSpect.exe -map=game.map game.nex
 ```
 
+`--sld=<path>` writes an sjasmplus SLD file (version 1), the source-level
+debug file DeZog, the Z80 debugger of VS Code, loads under its `sjasmplus`
+label parser, for debugging the binary over DZRP in an emulator that speaks
+it (ZenZX's `-dzrp`): labels in the disassembly and the Call Stack, and
+breakpoints and stepping by line. A binary has no source for DeZog to open,
+so zendis writes the listing beside the SLD, with the same base name and
+`.asm`, and the SLD's `T` records map each of its lines to the address;
+DeZog opens that listing as the source. Any `--format` may be asked for on
+stdout at the same time.
+
+```
+zendis --org=0x8000 --hints=game.hints --sld=game.sld game.bin
+zenzx -dzrp on -dzrp-config-dir .        # writes launch.json pointing at game.sld
+```
+
+`--format=dezog` writes the labels alone as a DeZog reverse-engineering
+list (`name: EQU 0xADDR`), for a session with no source of any kind: the
+names resolve in the Watch view, the Call Stack and go-to, and a breakpoint
+can be set by name, with DeZog disassembling from the bytes it reads live.
+ZenZX's manual, `docs/DEBUGGING.md` there, has the VS Code side.
+
 The formats were taken from files the tools wrote themselves (the maps
 that come with CSpect 4.5.1.0, sjasmplus 1.24.1, zenas 0.11.2); z88dk's
 is from its documented shape. A map zendis wrote has not been loaded
@@ -297,6 +318,8 @@ into CSpect. The library form is zentools' `pkg/symfile`; see
 `--format` selects one of:
 
 - `listing` (default): the address/hex/mnemonic form shown above.
+- `dezog`: a DeZog reverse-engineering list of the labels (see
+  [Symbol files](#symbol-files)).
 - `plain` / `zenas` / `pasmo` / `sjasmplus` / `snasm`: an `ORG`
   directive followed by one instruction or `DB` line per record, no
   address/hex columns, and a `Name:` declaration at every labeled

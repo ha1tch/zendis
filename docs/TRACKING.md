@@ -1,6 +1,6 @@
 # zendis — Tracking
 
-Version: 0.8.2 · Last reviewed: 2026-11-16
+Version: 0.8.3 · Last reviewed: 2026-11-29
 
 ## Status
 
